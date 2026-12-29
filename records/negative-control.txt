@@ -1,0 +1,12 @@
+1
+1280x810 R1
+1280x810 R1 expected ["初见微光",0,"edge"] observed ["初见微光",0,"entry"]
++ actual - expected
+
+  [
+    '初见微光',
+    0,
++   'entry'
+-   'edge'
+  ]
+

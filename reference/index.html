@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>潮灯回路 · Tidal Light</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#041423;color:#ddf7f4;font:15px/1.7 'Microsoft YaHei',sans-serif;min-height:100vh}
+#sky{position:absolute;width:100%;height:100%;top:0;left:0;z-index:-1;position:fixed}
+main{max-width:1050px;width:94%;margin:auto;padding:clamp(20px,6vh,76px) 0 24px}
+header,nav,.bar,footer,.key{display:flex;align-items:center;justify-content:space-between}
+header{margin:0 2% 30px}h1,h2,p{margin:0}h1{font:700 clamp(29px,4vw,44px)/1.35 SimSun,serif;letter-spacing:.2em;text-shadow:0 3px 16px #02172c}
+small,.mono{font:12px/1.7 Consolas,monospace;letter-spacing:.16em;color:#85dbd0}
+nav{gap:9px}button{font:inherit;cursor:pointer;color:#bedbdc;background:#082839dd;border:1px solid #325561;border-radius:9px;padding:9px 16px;transition:.16s}
+button:hover,button[aria-current=true]{border-color:#78e0d0;background:#164953;color:white}button:focus-visible,canvas:focus-visible{outline:2px solid #ffe09c;outline-offset:2px}
+nav button{font:600 16px Consolas,monospace;padding:13px;position:relative}nav .done::after{content:"";width:6px;height:6px;background:#ffd690;position:absolute;top:5px;right:5px;border-radius:50%}
+article{display:grid;grid-template-columns:minmax(0,2.5fr) minmax(250px,1fr);background:#062030eb;box-shadow:0 18px 60px #00101fa6;border:1px solid #47707a90;border-radius:20px;overflow:hidden}
+#board{width:100%;display:block;align-self:center;touch-action:manipulation;outline-offset:-4px}
+aside{padding:25px;display:flex;flex-direction:column;background:#061b29b3;border-left:1px solid #284752}
+h2{font-size:26px;letter-spacing:.12em;margin:3px 0 8px}p{color:#a2c1c9}strong{color:#ffe3a2;font-weight:500}
+.key{justify-content:flex-start;flex-wrap:wrap;font-size:13px;color:#9fbec9;gap:16px;margin:12px 0 16px}
+.key i{display:inline-block;height:9px;width:9px;border-radius:50%;margin-right:6px;background:#ffd080}.key span+span i{background:transparent;border:2px solid #69ede0}
+.bar{padding-top:16px;border-top:1px solid #284552;margin-top:auto}b{color:#ffe09e;font:24px Consolas,monospace}#hint{font-size:13px;min-height:56px;margin:13px 0 4px;color:#91dcd0}
+#go{width:100%;background:#ffda94;color:#152b35;font-weight:700;border:none;padding:12px}#go:hover{background:#ffeabf}
+footer{margin:16px 1%;color:#90b4bb;font-size:13px}
+@media(max-width:760px){main{max-width:610px;padding-top:21px}header{margin-bottom:17px}nav{gap:6px}nav button{padding:9px}article{display:block}aside{border:0;border-top:1px solid #284752;padding:14px 20px 18px}h2{font-size:21px;display:inline;margin-left:10px}aside p{font-size:14px}.key{display:none}.bar{padding:10px 0 0;margin-top:10px}#hint{min-height:0;margin:10px 0 12px}footer{font-size:12px}footer span+span{display:none}}
+
+body{background:#041626}
+header{margin-bottom:24px}header h1{letter-spacing:.18em}
+header small{display:block;color:#9be0d9;font-size:12px;letter-spacing:.25em}
+nav button{min-width:50px;min-height:48px;box-shadow:inset 0 1px 0 #b6faff0d}
+nav .done::after{box-shadow:0 0 9px #ffc055}
+header nav button[aria-current=true]{border-color:#90ddd3;background:#165361;color:#e5fff7}
+article{background:linear-gradient(128deg,#102f42f5,#052132fa 65%);box-shadow:0 16px 70px #020e1fb0,inset 0 1px 0 #b6faff14;border-color:#48737d99}
+aside{background:linear-gradient(175deg,#0b293bd4,#041a2bfc);padding:clamp(16px,2.1vw,28px)}
+h2{font-size:clamp(23px,2.35vw,32px);font-family:'Microsoft YaHei',sans-serif;letter-spacing:.08em}
+.key{gap:12px;margin:12px 0;color:#a6c2c9}.key i{box-shadow:0 0 7px #ffd08050}
+.key span+span i{box-shadow:0 0 7px #69ede044}
+#board{align-self:center;cursor:default}
+.signal{font-size:13px;border-top:1px solid #7ccfcf29;display:flex;align-items:center;gap:8px;color:#99dad9;margin:6px 0 10px;padding-top:13px}
+.signal::before{content:"";width:6px;height:6px;flex-shrink:0;border-radius:20px;background:currentColor;box-shadow:0 0 9px currentColor}
+.signal[data-end=reef]{color:#ffb895}.signal[data-end=target]{color:#ffda8c}
+#moves{display:inline-block;min-width:1.6ch;text-align:center;font-size:28px;font-weight:bold}
+#go{background:linear-gradient(#ffe4aa,#ffc877);border:1px solid #ffe6b2;box-shadow:0 4px 17px #e6a84824;min-height:48px}
+#go:hover{filter:brightness(1.05)}#go:active{transform:translateY(1px)}
+#hint{font-size:14px;min-height:54px;color:#ade1db}
+#trail{display:inline-flex;gap:7px;align-items:center}#trail i{width:7px;height:7px;display:inline-block;transform:rotate(45deg);border:1px solid #71a0b1}
+#trail i.on{background:#f9d99d;border-color:#ffdc94;box-shadow:0 0 8px #fbc86b88}
+#progress{margin-left:5px;font:12px Consolas,monospace;color:#bad7de}
+footer{letter-spacing:.035em}kbd{font:12px Consolas,monospace;color:#c0d8dd;padding:1px 5px;border:1px solid #446477;border-radius:4px}
+@media(min-width:761px) and (max-width:980px){aside{padding:16px}.key{font-size:12px;gap:8px}.signal{font-size:12px}#hint{font-size:13px}}
+@media(min-width:761px) and (max-height:770px){main{max-width:min(1000px,135vh);padding-top:18px}header{margin-bottom:15px}header h1{font-size:34px}}
+@media(max-width:760px){.signal{margin:5px 0 8px;font-size:12px;padding-top:6px}.key{display:none}header{margin-bottom:14px}nav button{min-width:42px;padding:8px;min-height:44px}
+main{width:95%;padding:18px 0 12px}aside{padding:13px 15px 16px}aside p{font-size:14px}h2{font-size:22px;letter-spacing:.06em}#hint{min-height:46px;font-size:13px;margin:8px 0}#moves{font-size:24px}
+.bar{margin-top:5px}#reset{padding:7px 12px}footer{margin-top:11px}}
+@media(max-width:365px){main{padding-top:10px}header{margin-bottom:10px}header small{font-size:10px}header h1{font-size:24px}nav button{min-width:39px;padding:7px}nav{gap:4px}aside{padding:10px 12px 12px}#go{padding:9px;min-height:42px}#hint{margin:8px 0 4px}.signal{margin-bottom:4px}h2{font-size:20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<main>
+<header><div><small>TIDAL LIGHT</small><h1>潮灯回路</h1></div><nav aria-label="选择海域"><button>01</button><button>02</button><button>03</button></nav></header>
+<article>
+<canvas tabindex="0" id="board" width="1440" height="1020" aria-label="引光海图。点击圆形镜片，或用方向键选择镜片后按空格旋转。"></canvas>
+<aside>
+<div><small id="number"></small><h2 id="name"></h2></div>
+<p>轻点圆镜改变光路，避开暗礁。让光从<strong>左岸灯塔</strong>出发，点亮右侧浮标。</p>
+<div class="key"><span><i></i>光源</span><span><i></i>目标</span><span>◆ 暗礁挡光</span></div>
+<div class="signal" id="signal"></div>
+<div class="bar"><span>已旋转　<b id="moves">0</b> 次</span><button id="reset">重置本关</button></div>
+<p id="hint" role="status"></p>
+<button id="go">给点提示</button>
+</aside>
+</article>
+<footer><span id="trail" aria-label="关卡进度"><i></i><i></i><i></i><span id="progress"></span></span><span><kbd>←</kbd> <kbd>→</kbd> 选镜　<kbd>空格</kbd> 旋转　<kbd>R</kbd> 重置</span></footer>
+</main>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),nav=[...document.querySelectorAll('nav button')];
+const c=$('#board'),g=c.getContext('2d');
+g.scale(2,2);
+function backdrop(){
+ const a=$('#sky'),b=a.getContext('2d'),w=a.width=innerWidth,h=a.height=innerHeight;
+ const grad=b.createLinearGradient(0,0,0,h);
+ ['#041327','#11415a','#125068','#062638','#04121f'].forEach((x,i)=>grad.addColorStop([0,.21,.32,.54,1][i],x));
+ b.fillStyle=grad;b.fillRect(0,0,w,h);
+ let r=775;function rand(){r=r*16807%2147483647;return r/2147483647}
+ for(let i=0;i<w/3;i++){b.fillStyle='rgba(176,237,255,'+rand()*.72+')';let k=rand()*1.8;b.fillRect(rand()*w,rand()*h*.31,k,k)}
+ const x=w*(w<761?.47:.665),y=Math.min(96,h*(w<761?.052:.109));
+ const halo=b.createRadialGradient(x,y,0,x,y,h*.156);halo.addColorStop(0,'#ffe0af50');halo.addColorStop(1,'#ffe0af00');b.fillStyle=halo;b.fillRect(0,0,w,h*.32);
+ b.fillStyle='#ffeacc';b.beginPath();b.arc(x,y,Math.min(30,w*.025),0,Math.PI*2);b.fill();
+ for(let j=0;j<3;j++){b.fillStyle=['#154357','#0d3248','#062536'][j];b.beginPath();b.moveTo(0,h*.32);for(let i=0;i<=w+20;i+=20)b.lineTo(i,h*(.21+j*.041+rand()*.018+Math.sin(i/87+j)*.023));b.lineTo(w,h*.32);b.fill()}
+ for(let i=0;i<w;i++){b.fillStyle='rgba(102,187,203,'+rand()*.19+')';b.fillRect(rand()*w,h*(.32+rand()*.68),3+rand()*38,rand()*1.8)}
+
+ // 灯火和水面碎光，每次改变窗口大小后按固定种子重画。
+ for(let i=0;i<34;i++){
+  const px=rand()*w,py=h*(.257+rand()*.05);
+  b.fillStyle='rgba(255,215,146,'+(.3+.5*rand())+')';b.fillRect(px,py,1+rand()*2.5,1.6);
+ }
+ for(let i=0;i<100;i++){
+  const py=rand()*.57;
+  b.fillStyle='rgba(255,224,175,'+(.04+rand()*.22)*(1-py)+')';
+  b.fillRect(x+(rand()-.5)*(45+py*160),(.32+py)*h,rand()*22+3,1.2)
+ }
+}backdrop();addEventListener('resize',backdrop);
+// 每面镜由列、行、初始方向组成。0 为斜杠，1 为反斜杠。
+const maps=[
+ ['初见微光',3,1,[[1,3,1],[1,1,1],[4,3,0],[3,4,1],[5,2,0]],[[4,0],[2,2]],'观察浮标所在的行。哪两面镜片能串起这条航线？'],
+ ['穿过暗礁',1,0,[[1,1,1],[1,3,0],[4,3,1],[4,0,1],[2,2,0],[5,4,1],[0,0,0]],[[3,1],[1,4],[5,2]],'先从浮标往回看。暗礁把中间的海域隔开了。'],
+ ['归港之夜',4,0,[[0,4,1],[0,1,0],[2,1,0],[2,3,0],[4,3,1],[4,0,0],[1,2,0],[3,4,0]],[[0,0],[3,1],[5,3],[5,4]],'沿浮标的高度反推，留意暗礁下方的狭窄通道。']
+];
+let level,mirrors,steps,won,focus=-1,help=false,completed=new Set();
+const X=x=>120+x*96,Y=y=>63+y*96;
+function start(i){
+ level=i;steps=0;won=help=false;focus=-1;mirrors=maps[i][3].map(a=>a.slice());
+ $('#number').textContent='SECTOR / 0'+(i+1);$('#name').textContent=maps[i][0];draw();
+}
+function path(points,color,l=2,fill=false){
+ g.beginPath();for(const [x,y] of points)g.lineTo(x,y);
+ if(fill){g.fillStyle=color;g.fill()}else{g.strokeStyle=color;g.lineWidth=l;g.stroke()}
+}
+function circle(x,y,r,color,l=0){g.beginPath();g.arc(x,y,r,0,Math.PI*2);if(l){g.lineWidth=l;g.strokeStyle=color;g.stroke()}else{g.fillStyle=color;g.fill()}}
+function glow(x,y,r,color){let f=g.createRadialGradient(x,y,0,x,y,r);f.addColorStop(0,color+'6a');f.addColorStop(1,color+'00');circle(x,y,r,f)}
+
+// 光路计算与界面隔离。参数和返回值见 brief.md。函数不访问 DOM。
+function trace({source,goal,mirrors,rocks}){
+ const seen=new Set(),illuminated=new Set(),points=[];
+ let x=-1,y=source,dx=1,dy=0;
+ const stop=end=>({points,lit:Array.from(illuminated),end});
+ for(;;){
+  x+=dx; y+=dy;
+  points.push([x,y]);
+  if(x<0||x>=6||y<0||y>=5){
+   return stop(x===6&&y===goal&&dx===1?'target':'edge');
+  }
+  // 两次穿过同一格可能方向不同。四个方向分别判断。
+  const state=[x,y,dx,dy].join(',');
+  if(seen.has(state))return stop('loop');
+  seen.add(state);
+  if(rocks.some(([a,b])=>a===x&&b===y))return stop('reef');
+  const index=mirrors.findIndex(([a,b])=>a===x&&b===y);
+  if(index<0)continue;
+  illuminated.add(index);
+  const sign=mirrors[index][2]===0?-1:1;
+  [dx,dy]=[sign*dy,sign*dx];
+ }
+}
+
+function draw(){
+ const [,sy,ty,,rocks,tip]=maps[level];
+ const result=trace({source:sy,goal:ty,mirrors,rocks});
+ const lit=new Set(result.lit),points=[[40,Y(sy)]];
+ won=result.end==='target';
+ for(const [x,y] of result.points){
+  points.push([x===6&&won?683:Math.max(68,Math.min(652,X(x))),Math.max(9,Math.min(501,Y(y)))]);
+ }
+ if(won)completed.add(level);
+ nav.forEach((el,i)=>{
+  el.setAttribute('aria-current',String(i===level));
+  el.classList.toggle('done',completed.has(i));
+  el.setAttribute('aria-label','第'+(i+1)+'关 '+maps[i][0]+(completed.has(i)?' 已点亮':''));
+  document.querySelectorAll('#trail i')[i].classList.toggle('on',completed.has(i));
+ });
+ $('#progress').textContent='已点亮 '+completed.size+' / 3';
+ $('#moves').textContent=steps;
+ const label={target:'浮标已点亮',reef:'光路被暗礁阻断',edge:'光束偏离航线',loop:'光束进入回路',entry:'起始工程 · 等待补全光路'};
+ $('#signal').dataset.end=result.end;
+ $('#signal').textContent=label[result.end]+'　·　'+lit.size+' 面镜片受光';
+ $('#hint').textContent=won?'浮标已点亮！本关用了 '+steps+' 次旋转。':help?tip:
+   result.end==='reef'?'光被暗礁挡住了，试试换条路。':
+   result.end==='entry'?'请在源文件中补全 trace 函数。':'沿着光线找下一面要转动的镜子。';
+ $('#go').textContent=won?(completed.size===3?'再玩一轮':level<2&&!completed.has(level+1)?'前往下一关':'前往未完成关卡'):help?'收起提示':'给点提示';
+ g.clearRect(0,0,720,510);g.lineCap='round';g.lineJoin='round';
+ for(let i=0;i<6;i++)for(let j=0;j<5;j++){
+  let px=X(i),py=Y(j);g.fillStyle=(i+j)%2?'#103b4e':'#0d3346';g.beginPath();g.roundRect(px-46,py-46,92,92,10);g.fill();
+  for(let m=0;m<3;m++){let nx=px+((i*31+j*53+17*m)%63)-32,ny=py+((17*i+11*j+m*25)%66)-33;path([[nx-6,ny],[nx,ny-2],[nx+5,ny]],'#205064',1.4)}
+ }
+ mirrors.forEach(([a,b],i)=>{const u=X(a),v=Y(b);circle(u,v,36,'#031a2a');circle(u,v,33,lit.has(i)?'#553f30':'#123e51');
+ const f=g.createLinearGradient(u-18,v-32,u+18,v+32);f.addColorStop(0,lit.has(i)?'#966746':'#346476');f.addColorStop(.52,lit.has(i)?'#634632':'#164759');f.addColorStop(1,lit.has(i)?'#493529':'#0a2939');circle(u,v,30,f);
+ circle(u,v,26,lit.has(i)?'#f5c37750':'#a0ece330',1);
+ for(let t=0;t<4;t++)circle(u+Math.cos(t*Math.PI/2)*29,v+Math.sin(t*Math.PI/2)*29,1.65,lit.has(i)?'#ffe3af':'#6aa8b5');circle(u,v,32,lit.has(i)?'#ffbf73':'#4f909e',2);if(i===focus)circle(u,v,40,'#e9fff2',2)});
+ g.save();g.shadowColor='#ffac42';g.shadowBlur=26;path(points,'#ffb03f',7);path(points,'#fff4b2',3);g.restore();
+ mirrors.forEach(([a,b,d],i)=>{let u=X(a),v=Y(b),o=d?20:-20;path([[u-20,v-o],[u+20,v+o]],'#062534',13);path([[u-20,v-o],[u+20,v+o]],lit.has(i)?'#fff5d5':'#9fece4',8)});
+ rocks.forEach(([a,b])=>{let u=X(a),v=Y(b);path([[u-30,v+16],[u-16,v-14],[u+5,v-29],[u+30,v+9],[u+9,v+23]],'#051d30',1,true);path([[u-30,v+16],[u-16,v-14],[u+5,v-29],[u-2,v+5]],'#446274',1,true);path([[u+5,v-29],[u+30,v+9],[u-2,v+5]],'#26475f',1,true)});
+ const s=Y(sy),t=Y(ty);glow(36,s,52,'#ffaf32');
+ path([[23,s+9],[23,s-6],[49,s-6],[49,s+9],[23,s+9]],'#efbd7c',2);
+ path([[19,s+10],[53,s+10]],'#ffdd95',3);path([[25,s+31],[30,s+11],[42,s+11],[47,s+31]],'#ffdfac',1,true);path([[23,s-9],[36,s-19],[49,s-9]],'#ffa654',1,true);circle(36,s,8,'#ffefad');path([[19,s+34],[53,s+34]],'#eea462',4);
+ path([[27,s+22],[44,s+22]],'#c86644',6);path([[36,s-19],[36,s-26]],'#fbaa65',2);circle(36,s-27,2,'#ffda91');
+ const color=won?'#ffde87':'#61f3e0';glow(683,t,won?90:39,color);circle(683,t,19,color,3);circle(683,t,9,color,won?0:2);
+ path([[665,t+30],[683,t+33],[701,t+30]],color,3);
+ path([[675,t-23],[683,t-31],[691,t-23]],color,2);
+ if(won){
+  for(let i=0;i<12;i++){
+   const a=i*Math.PI/6,x=Math.cos(a),y=Math.sin(a);
+   path([[683+23*x,t+23*y],[683+28*x,t+28*y]],color,2)
+  }
+ }
+ if(!won&&result.end==='reef'){
+   const [px,py]=points.at(-1);circle(px,py,6,'#ffe9a7');circle(px,py,12,'#ffbd7799',1.8);
+ }
+
+}
+function turn(n){
+ if(!Number.isInteger(n)||n<0||n>=mirrors.length||won)return;
+ steps++;help=false;mirrors[n][2]^=1;draw();
+ if(c.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  c.animate([{filter:'brightness(1.08)'},{filter:'brightness(1)'}],{duration:190})
+ }
+}
+function hit(e){const b=c.getBoundingClientRect(),x=(e.clientX-b.left)*720/b.width,y=(e.clientY-b.top)*510/b.height;return mirrors.findIndex(([a,b])=>Math.abs(X(a)-x)<46&&Math.abs(Y(b)-y)<46)}
+c.onclick=e=>{const idx=hit(e);if(idx>=0&&!won){focus=idx;turn(idx)}};c.onpointermove=e=>c.style.cursor=!won&&hit(e)>=0?'pointer':'default';
+nav.forEach((el,i)=>el.onclick=()=>start(i));$('#reset').onclick=()=>start(level);
+$('#go').onclick=()=>{
+ if(!won){help=!help;draw();return}
+ if(completed.size===maps.length){completed.clear();start(0);return}
+ for(let step=1;step<=maps.length;step++){
+  const i=(level+step)%maps.length;
+  if(!completed.has(i)){start(i);return}
+ }
+};
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey)return;
+ if(e.key.toLowerCase()==='r')start(level);
+ else if(e.key.startsWith('Arrow')){e.preventDefault();c.focus();focus=focus<0?0:(focus+mirrors.length+(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1))%mirrors.length;draw()}
+ else if(e.target===c&&[' ','Enter'].includes(e.key)){e.preventDefault();if(!e.repeat){focus=Math.max(0,focus);turn(focus)}}
+});
+start(0);
+</script>
+</body>
+</html>
+</html>

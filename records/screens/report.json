@@ -1,0 +1,165 @@
+{
+  "runtime": "v24.20.0",
+  "playwright": "1.66.1",
+  "passed": true,
+  "checks": [
+    {
+      "id": "1280x810 R1",
+      "value": "isolated entry, layout, initial beam"
+    },
+    {
+      "id": "1280x810 R2",
+      "value": "ignored empty/reef, no false win, beam and reset"
+    },
+    {
+      "id": "1280x810 R3",
+      "value": [
+        "初见微光",
+        2,
+        "前往下一关"
+      ]
+    },
+    {
+      "id": "1280x810 R4",
+      "value": [
+        "穿过暗礁",
+        3,
+        "前往下一关"
+      ]
+    },
+    {
+      "id": "1280x810 R5",
+      "value": [
+        "归港之夜",
+        4,
+        "再玩一轮"
+      ]
+    },
+    {
+      "id": "1280x810 R6",
+      "value": "hint, reef, replay 3-1-2"
+    },
+    {
+      "id": "1280x810 R7",
+      "value": "keyboard, wrap and R"
+    },
+    {
+      "id": "EXT optical audit",
+      "value": {
+        "tested": 416,
+        "distribution": [
+          {
+            "masks": 32,
+            "totals": {
+              "target": 8,
+              "edge": 24,
+              "reef": 0,
+              "loop": 0
+            },
+            "minimum": 2,
+            "best": [
+              3
+            ]
+          },
+          {
+            "masks": 128,
+            "totals": {
+              "target": 8,
+              "edge": 120,
+              "reef": 0,
+              "loop": 0
+            },
+            "minimum": 3,
+            "best": [
+              14
+            ]
+          },
+          {
+            "masks": 256,
+            "totals": {
+              "target": 4,
+              "edge": 248,
+              "reef": 4,
+              "loop": 0
+            },
+            "minimum": 4,
+            "best": [
+              29
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "1280x810 R8",
+      "value": {
+        "touch": false,
+        "external": 0,
+        "errors": 0
+      }
+    },
+    {
+      "id": "390x844 R1",
+      "value": "isolated entry, layout, initial beam"
+    },
+    {
+      "id": "390x844 R2",
+      "value": "ignored empty/reef, no false win, beam and reset"
+    },
+    {
+      "id": "390x844 R3",
+      "value": [
+        "初见微光",
+        2,
+        "前往下一关"
+      ]
+    },
+    {
+      "id": "390x844 R4",
+      "value": [
+        "穿过暗礁",
+        3,
+        "前往下一关"
+      ]
+    },
+    {
+      "id": "390x844 R5",
+      "value": [
+        "归港之夜",
+        4,
+        "再玩一轮"
+      ]
+    },
+    {
+      "id": "390x844 R6",
+      "value": "hint, reef, replay 3-1-2"
+    },
+    {
+      "id": "390x844 R7",
+      "value": "keyboard, wrap and R"
+    },
+    {
+      "id": "390x844 R8",
+      "value": {
+        "touch": true,
+        "external": 0,
+        "errors": 0
+      }
+    }
+  ],
+  "screens": [
+    "1280-starter.png",
+    "1280-start.png",
+    "1280-solved-1.png",
+    "1280-solved-2.png",
+    "1280-solved-3.png",
+    "1280-blocked.png",
+    "390-starter.png",
+    "390-start.png",
+    "390-solved-1.png",
+    "390-solved-2.png",
+    "390-solved-3.png",
+    "390-blocked.png"
+  ],
+  "edge": "159.0.4402.78"
+}

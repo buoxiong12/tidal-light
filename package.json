@@ -1,0 +1,11 @@
+{
+  "name": "tidal-light-evaluation",
+  "version": "1.0.0",
+  "dependencies": {
+    "playwright-core": "1.66.1"
+  },
+  "private": true,
+  "scripts": {
+    "test": "node tests/replay.cjs"
+  }
+}

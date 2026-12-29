@@ -1,0 +1,19 @@
+Edge 159.0.4402.78 Node v24.20.0 playwright-core 1.66.1
+PASS 1280x810 R1 "isolated entry, layout, initial beam"
+PASS 1280x810 R2 "ignored empty/reef, no false win, beam and reset"
+PASS 1280x810 R3 ["初见微光",2,"前往下一关"]
+PASS 1280x810 R4 ["穿过暗礁",3,"前往下一关"]
+PASS 1280x810 R5 ["归港之夜",4,"再玩一轮"]
+PASS 1280x810 R6 "hint, reef, replay 3-1-2"
+PASS 1280x810 R7 "keyboard, wrap and R"
+PASS EXT optical audit {"tested":416,"distribution":[{"masks":32,"totals":{"target":8,"edge":24,"reef":0,"loop":0},"minimum":2,"best":[3]},{"masks":128,"totals":{"target":8,"edge":120,"reef":0,"loop":0},"minimum":3,"best":[14]},{"masks":256,"totals":{"target":4,"edge":248,"reef":4,"loop":0},"minimum":4,"best":[29]}]}
+PASS 1280x810 R8 {"touch":false,"external":0,"errors":0}
+PASS 390x844 R1 "isolated entry, layout, initial beam"
+PASS 390x844 R2 "ignored empty/reef, no false win, beam and reset"
+PASS 390x844 R3 ["初见微光",2,"前往下一关"]
+PASS 390x844 R4 ["穿过暗礁",3,"前往下一关"]
+PASS 390x844 R5 ["归港之夜",4,"再玩一轮"]
+PASS 390x844 R6 "hint, reef, replay 3-1-2"
+PASS 390x844 R7 "keyboard, wrap and R"
+PASS 390x844 R8 {"touch":true,"external":0,"errors":0}
+PASS ALL
